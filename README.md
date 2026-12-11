@@ -1,14 +1,28 @@
 # CREDIT RISK ANALYTICS
 
-**Estimación de probabilidad de incumplimiento (Probability of Default, PD) con Python, SQL y regresión logística.**
+**Estimación de la probabilidad de incumplimiento (Probability of Default, PD)** mediante Python, SQL y regresión logística.
 
-Proyecto académico reproducible basado en el conjunto *Default of Credit Card Clients* del UCI Machine Learning Repository. Integra adquisición y preparación de datos, almacenamiento relacional en SQLite, análisis exploratorio, clasificación binaria y un escenario ilustrativo de pérdida esperada.
+Proyecto académico reproducible basado en el conjunto **Default of Credit Card Clients** del [UCI Machine Learning Repository](https://archive.ics.uci.edu/dataset/350/default+of+credit+card+clients). Integra adquisición y preparación de datos, almacenamiento relacional en SQLite, análisis exploratorio, clasificación binaria y un escenario ilustrativo de pérdida esperada.
 
 > **Alcance:** ejercicio académico y de portafolio. No es un modelo aprobado, calibrado ni validado para originación, cobranza, provisiones o decisiones crediticias reales.
 
+---
+
+## Resumen del proyecto
+
+| Elemento | Descripción |
+|---|---|
+| Problema | Clasificación binaria de incumplimiento crediticio |
+| Variable objetivo | `default_payment_next_month` |
+| Modelo | Regresión logística |
+| Lenguajes y herramientas | Python, SQL, SQLite, scikit-learn |
+| Observaciones | 30,000 |
+| Partición | 60% entrenamiento, 15% validación, 25% prueba |
+| Umbral seleccionado | 0.29, mediante F1 en validación |
+
 ## Resultados principales
 
-El conjunto contiene 30,000 observaciones. Se aplicó una partición estratificada de 60% entrenamiento, 15% validación y 25% prueba. La regresión logística se ajustó únicamente con entrenamiento. El umbral se seleccionó en validación maximizando F1 y el conjunto de prueba permaneció reservado para la evaluación final.
+El modelo se ajustó únicamente con el conjunto de entrenamiento. El umbral de clasificación se seleccionó en validación maximizando F1; el conjunto de prueba se mantuvo reservado para la evaluación final.
 
 | Indicador en test | Resultado |
 |---|---:|
@@ -21,21 +35,52 @@ El conjunto contiene 30,000 observaciones. Se aplicó una partición estratifica
 | ROC-AUC | 0.7142 |
 | Brier score | 0.1460 |
 
-Matriz de confusión (filas: clase real; columnas: clase predicha):
+### Matriz de confusión
 
-| | Predicción 0 | Predicción 1 |
+Filas: clase real. Columnas: clase predicha.
+
+|  | Predicción 0 | Predicción 1 |
 |---|---:|---:|
 | Real 0 | 5,181 | 660 |
 | Real 1 | 876 | 783 |
 
-El ROC-AUC indica capacidad de discriminación moderada. El recall muestra que el umbral elegido detecta 47.20% de los incumplimientos del conjunto de prueba; por tanto, una parte relevante no se identifica. El Brier score y el diagnóstico por grupos de PD indican que la calibración es mejorable: la cercanía entre la PD media y la tasa observada global no implica calibración adecuada en todos los segmentos.
+El ROC-AUC indica capacidad de discriminación moderada. El recall muestra que el umbral elegido detecta el 47.20% de los incumplimientos del conjunto de prueba; por tanto, una parte relevante no se identifica. El Brier score y el diagnóstico por grupos de PD indican que la calibración es mejorable: la cercanía entre la PD media y la tasa observada global no implica calibración adecuada en todos los segmentos.
 
-### Escenario ilustrativo de pérdida esperada
+## Visualización de resultados
 
-Se utilizó `EL = PD × LGD × EAD`, con LGD asumida de 45% y EAD aproximada mediante `credit_limit_ntd`.
+### Matriz de confusión
 
-- Pérdida esperada media estimada: **NT$ 12,802.47** por observación del conjunto de prueba.
-- Suma estimada: **NT$ 96,018,491.62** para las 7,500 observaciones de prueba.
+![Matriz de confusión del modelo](figures/matriz_confusion.png)
+
+### Curva ROC
+
+![Curva ROC del modelo](figures/curva_roc.png)
+
+### Distribución de la probabilidad estimada de incumplimiento
+
+![Distribución de PD estimada](figures/distribucion_pd.png)
+
+### Diagnóstico de calibración
+
+![Curva de calibración de PD](figures/curva_calibracion_pd.png)
+
+## Escenario ilustrativo de pérdida esperada
+
+Se utilizó la expresión:
+
+\[
+EL = PD \times LGD \times EAD
+\]
+
+Supuestos:
+- **LGD:** 45% (supuesto didáctico).
+- **EAD:** aproximada mediante `credit_limit_ntd`.
+- **PD:** probabilidad estimada por el modelo.
+
+| Indicador | Resultado |
+|---|---:|
+| Pérdida esperada media estimada | NT$ 12,802.47 por observación del conjunto de prueba |
+| Pérdida esperada total estimada | NT$ 96,018,491.62 para las 7,500 observaciones de prueba |
 
 La aproximación de EAD por límite de crédito no equivale necesariamente a la exposición efectiva al incumplimiento. La PD tampoco debe interpretarse como calibrada para una cartera real. Estos importes son exclusivamente didácticos.
 
@@ -44,7 +89,7 @@ La aproximación de EAD por límite de crédito no equivale necesariamente a la 
 - Yeh, I.-C. (2009). *Default of Credit Card Clients* [Dataset]. UCI Machine Learning Repository.
 - Identificador UCI: **350**.
 - DOI: [10.24432/C55S3H](https://doi.org/10.24432/C55S3H).
-- Contexto de los datos: clientes de tarjetas de crédito de Taiwán; registros históricos de 2005.
+- Contexto: clientes de tarjetas de crédito de Taiwán; registros históricos de 2005.
 - Los importes están expresados en dólares taiwaneses (NTD), no en pesos mexicanos.
 
 El conjunto se descarga al ejecutar el primer script. Los archivos de datos y la base SQLite no se incluyen en este repositorio para evitar duplicar archivos de varios megabytes; se generan localmente siguiendo las instrucciones.
@@ -52,7 +97,7 @@ El conjunto se descarga al ejecutar el primer script. Los archivos de datos y la
 ## Estructura del repositorio
 
 ```text
-CREDIT_RISK_ANALYTICS/
+credit-risk-analytics/
 ├── README.md
 ├── requirements.txt
 ├── .gitignore
@@ -138,24 +183,6 @@ Los scripts generan los CSV en `data/`, la base `outputs/credit_risk.db`, los re
 
 Las variables `sex`, `education`, `marriage` y `age` se conservan en la base para análisis y trazabilidad, pero no se usan como predictores del modelo. Esta exclusión no garantiza ausencia de sesgo: variables de comportamiento pueden actuar como proxies.
 
-## Figuras
-
-**Matriz de confusión**
-
-![Matriz de confusión](figures/matriz_confusion.png)
-
-**Curva ROC**
-
-![Curva ROC](figures/curva_roc.png)
-
-**Distribución de PD estimada**
-
-![Distribución de PD](figures/distribucion_pd.png)
-
-**Diagnóstico de calibración**
-
-![Curva de calibración](figures/curva_calibracion_pd.png)
-
 ## Limitaciones y uso responsable
 
 - Los datos son históricos y corresponden a clientes de Taiwán en 2005; no representan el mercado mexicano actual.
@@ -174,13 +201,13 @@ El documento teórico completo se encuentra en [`docs/documento_teorico.pdf`](do
 - Yeh, I.-C. (2009). *Default of Credit Card Clients* [Dataset]. UCI Machine Learning Repository. [https://doi.org/10.24432/C55S3H](https://doi.org/10.24432/C55S3H).
 - Hosmer, D. W., Lemeshow, S., & Sturdivant, R. X. (2013). *Applied Logistic Regression* (3rd ed.). Wiley.
 - James, G., Witten, D., Hastie, T., & Tibshirani, R. (2021). *An Introduction to Statistical Learning* (2nd ed.). Springer. [https://www.statlearning.com/](https://www.statlearning.com/).
-- Scikit-learn developers. *LogisticRegression*. [Documentación](https://scikit-learn.org/stable/modules/generated/sklearn.linear_model.LogisticRegression.html).
+- Scikit-learn developers. [LogisticRegression documentation](https://scikit-learn.org/stable/modules/generated/sklearn.linear_model.LogisticRegression.html).
 
 ## Autoría académica
 
-- Estudiante: Diana Berenice Jeronimo Douglas.
-- Docente: Emiliano Guillén Medina.
-- Institución: Universidad Michoacana de San Nicolás de Hidalgo (UMSNH).
+- **Estudiante:** Diana Berenice Jeronimo Douglas.
+- **Docente:** Emiliano Guillén Medina.
+- **Institución:** Universidad Michoacana de San Nicolás de Hidalgo (UMSNH).
 
 ---
 
