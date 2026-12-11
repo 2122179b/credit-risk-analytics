@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+message: "Si utiliza este proyecto, cite la fuente de datos y el repositorio."
+title: "Credit Risk Analytics"
+type: software
+date-released: 2026-12-10
+authors:
+  - family-names: "Completar"
+    given-names: "Autora"
+references:
+  - type: dataset
+    authors:
+      - family-names: "Yeh"
+        given-names: "I-Cheng"
+    title: "Default of Credit Card Clients"
+    year: 2009
+    doi: "10.24432/C55S3H"

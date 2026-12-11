@@ -1,0 +1,7 @@
+{
+  "lgd_assumption": 0.45,
+  "ead_proxy": "credit_limit_ntd",
+  "mean_estimated_expected_loss_ntd": 12802.465548911086,
+  "sum_estimated_expected_loss_ntd": 96018491.61683315,
+  "warning": "Escenario didáctico: PD no calibrada y EAD aproximada por límite de crédito; no usar como provisión ni decisión real."
+}
